@@ -8,6 +8,9 @@ Ported from `rocq-graph-viz`, which does the same for Rocq/Coq.
 
 ---
 
+<img width="974" height="736" alt="image" src="https://github.com/user-attachments/assets/a0879889-6a45-4a39-932c-8076327846fc" />
+
+
 ## What it shows
 
 - **Nodes**: definitions, theorems, abbreviations, inductives, structures,
