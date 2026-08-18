@@ -11,6 +11,21 @@ Ported from `rocq-graph-viz`, which does the same for Rocq/Coq.
 
 ---
 
+## Install
+
+Paste into a terminal:
+
+```bash
+curl -sL https://github.com/andrew-spears/lean-dependency-graph/raw/main/lean-graph-viz-0.1.0.vsix -o /tmp/lean-graph-viz.vsix && code --install-extension /tmp/lean-graph-viz.vsix
+```
+
+Then reload VS Code.
+
+Alternatively, download the `.vsix` from the repo and run
+**Extensions: Install from VSIX...** from the command palette.
+
+---
+
 ## Quick start
 
 1. Open a Lake workspace containing your `.lean` files.
