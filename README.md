@@ -1,6 +1,6 @@
 # Lean Dependency Graph
 
-A VS Code extension that visualizes the theorem/definition dependency graph of
+A (mostly vibe-coded) VS Code extension that visualizes the theorem/definition dependency graph of
 a Lean 4 project — Obsidian-style. Reads Lake's `.ilean` build artifacts
 directly and does **not** require any changes to your Lean source.
 
