@@ -1,0 +1,29 @@
+{
+  "name": "Rocq Graph Viz",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": "."
+  },
+  "remoteUser": "node",
+  "containerUser": "node",
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode"
+      ],
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "bash"
+      }
+    }
+  },
+
+  "postCreateCommand": "bash -lc 'export OPAM_ROOT=/opt/opam && eval $(opam env --root=/opt/opam --switch=coq --set-root) && echo \"node: $(node -v)\" && echo \"npm: $(npm -v)\" && echo \"coqc: $(coqc --version | head -1)\" && echo \"vsce: $(vsce --version)\" && echo \"yo: $(yo --version)\"'",
+
+  "features": {},
+
+  "containerEnv": {
+    "OPAMYES": "1"
+  }
+}

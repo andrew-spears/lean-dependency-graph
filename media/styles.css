@@ -1,0 +1,392 @@
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  font-family: var(--vscode-font-family);
+  color: var(--vscode-editor-foreground);
+  background: var(--vscode-editor-background);
+}
+body { display: flex; flex-direction: column; }
+
+#toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--vscode-panel-border);
+  background: var(--vscode-sideBar-background);
+  /* Always above #container/#overlay so cards never cover the toolbar. */
+  position: relative;
+  z-index: 10000;
+  flex-wrap: wrap;
+}
+#toolbar input,
+#toolbar select,
+#toolbar button {
+  font-family: inherit;
+  font-size: 12px;
+  background: var(--vscode-input-background);
+  color: var(--vscode-input-foreground);
+  border: 1px solid var(--vscode-input-border, transparent);
+  padding: 4px 6px;
+}
+#toolbar input[type="text"] { min-width: 220px; }
+#toolbar input[type="checkbox"] {
+  min-width: 0;
+  width: auto;
+  padding: 0;
+  margin: 0;
+}
+#toolbar button {
+  cursor: pointer;
+  background: var(--vscode-button-background);
+  color: var(--vscode-button-foreground);
+  border: none;
+}
+#toolbar button:hover { background: var(--vscode-button-hoverBackground); }
+.muted { color: var(--vscode-descriptionForeground); font-size: 12px; }
+.cb-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  cursor: pointer;
+  user-select: none;
+}
+.cb-label input { margin: 0; }
+
+.dropdown { position: relative; }
+.popover {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 1000;
+  min-width: 260px;
+  max-width: 380px;
+  max-height: 360px;
+  overflow: auto;
+  background: var(--vscode-editorWidget-background, var(--vscode-editor-background));
+  border: 1px solid var(--vscode-panel-border);
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  padding: 4px;
+}
+.popover.hidden { display: none; }
+.file-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  font-size: 12px;
+  cursor: pointer;
+  user-select: none;
+}
+.file-row:hover:not(.file-header) { background: var(--vscode-list-hoverBackground); }
+.file-row input { margin: 0; cursor: pointer; }
+.file-row.unavailable { opacity: 0.55; cursor: not-allowed; }
+.file-name {
+  flex: 1;
+  font-family: var(--vscode-editor-font-family, monospace);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.file-meta {
+  color: var(--vscode-descriptionForeground);
+  font-size: 11px;
+}
+.file-header {
+  border-bottom: 1px solid var(--vscode-panel-border);
+  margin-bottom: 2px;
+  padding-bottom: 4px;
+}
+.link-btn {
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  color: var(--vscode-textLink-foreground, var(--vscode-foreground));
+  font-size: 11px;
+  text-decoration: underline;
+  padding: 2px 4px;
+}
+.link-btn:hover { color: var(--vscode-textLink-activeForeground, var(--vscode-foreground)); }
+
+.kind-matrix {
+  border-collapse: collapse;
+  margin: 6px;
+  font-size: 11px;
+}
+.kind-matrix th,
+.kind-matrix td {
+  padding: 3px 8px;
+  border: 1px solid var(--vscode-panel-border);
+  text-align: center;
+  min-width: 44px;
+}
+.kind-matrix thead th {
+  font-weight: 600;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  background: var(--vscode-list-hoverBackground);
+  color: var(--vscode-foreground);
+}
+.kind-matrix tbody th {
+  text-align: left;
+  font-weight: 600;
+  font-size: 10px;
+  background: var(--vscode-list-hoverBackground);
+}
+.kind-matrix input[type="checkbox"] {
+  margin: 0;
+  cursor: pointer;
+}
+
+#container { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; }
+#cy {
+  position: absolute;
+  inset: 0;
+  background: var(--vscode-editor-background);
+}
+#overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* No overflow clipping — cards near edges shouldn't be cut off. */
+  overflow: visible;
+}
+
+/* Each .card is absolutely positioned at (0,0) and translated to the cy
+   node's rendered coords on every frame. `transform-origin: 0 0` so that
+   scale composes cleanly with translate. */
+.card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  pointer-events: auto;
+  cursor: pointer;
+  /* Critical: outer card dimensions == width/height so the Cytoscape anchor
+     boundary (which clips edges) matches the visible card boundary. */
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  background: var(--vscode-editorWidget-background, var(--vscode-editor-background));
+  color: var(--vscode-editor-foreground);
+  border: 1.5px solid var(--vscode-panel-border);
+  border-left: 4px solid var(--module-color, var(--vscode-panel-border));
+  border-radius: 6px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  width: 300px;
+  min-height: 72px;
+  padding: 6px 8px;
+  font-size: 11px;
+  user-select: none;
+  transition: box-shadow 120ms;
+}
+.card:hover {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+.card.dragging {
+  cursor: grabbing;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+}
+/* Lemma cards in compact state — center the single header line vertically
+   inside the 240×64 box. */
+.card.compact-no-sig {
+  justify-content: center;
+}
+
+.card.expanded {
+  cursor: default;
+  width: 520px;
+  min-height: 64px;
+  z-index: 100;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
+}
+
+.card-file {
+  font-size: 9px;
+  color: var(--vscode-descriptionForeground);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+}
+.kind-chip {
+  display: inline-block;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #fff;
+  padding: 1px 6px;
+  border-radius: 3px;
+  flex: 0 0 auto;
+}
+.card-name {
+  font-family: var(--vscode-editor-font-family, monospace);
+  font-weight: 600;
+  font-size: 12px;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.card-collapse,
+.card-open {
+  cursor: pointer;
+  background: transparent;
+  color: var(--vscode-foreground);
+  border: 1px solid var(--vscode-panel-border);
+  border-radius: 3px;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  font-size: 11px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.card-collapse:hover,
+.card-open:hover {
+  background: var(--vscode-list-hoverBackground);
+}
+
+.card-sig {
+  font-family: var(--vscode-editor-font-family, monospace);
+  font-size: 11px;
+  margin-top: 4px;
+  color: var(--vscode-editor-foreground);
+  /* Two-line clamp with ellipsis */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  word-break: break-word;
+  opacity: 0.9;
+}
+
+.card-body {
+  margin-top: 6px;
+  font-family: var(--vscode-editor-font-family, monospace);
+  font-size: 12px;
+  max-height: 360px;
+  overflow: auto;
+  background: var(--vscode-editor-background);
+  border: 1px solid var(--vscode-panel-border);
+  border-radius: 4px;
+  /* Override .card's user-select:none so users can copy code. */
+  user-select: text;
+  cursor: text;
+}
+.card-body.loading {
+  padding: 8px 10px;
+  color: var(--vscode-descriptionForeground);
+  font-style: italic;
+}
+.card-body pre,
+.card-body .shiki {
+  margin: 0;
+  padding: 8px 10px;
+  background: transparent !important;
+  white-space: pre;
+  overflow: auto;
+}
+
+/* Search-mode dimming */
+#overlay.search-active .card.nomatch { opacity: 0.25; }
+#overlay.search-active .card.match {
+  outline: 2px solid var(--vscode-focusBorder, #f6c64a);
+  outline-offset: 1px;
+}
+
+/* Focused nodes (shift-click) */
+.card.focused {
+  outline: 2px solid var(--vscode-focusBorder, #f6c64a);
+  outline-offset: 2px;
+}
+
+/* Screenshot mode: keep the layout + visibility filtering, but hide every
+   UI decoration that would be visible to a viewer. */
+body.screenshot-mode #toolbar > *:not(#screenshot-btn) {
+  display: none !important;
+}
+body.screenshot-mode #toolbar {
+  background: transparent;
+  border: none;
+  padding: 4px 8px;
+}
+body.screenshot-mode #screenshot-btn {
+  opacity: 0.7;
+}
+body.screenshot-mode #screenshot-btn:hover {
+  opacity: 1;
+}
+body.screenshot-mode .card.focused,
+body.screenshot-mode .card.match {
+  outline: none !important;
+}
+body.screenshot-mode #overlay.search-active .card.nomatch {
+  opacity: 1 !important;
+}
+
+.focus-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 6px;
+  background: var(--vscode-statusBarItem-prominentBackground, var(--vscode-editorWidget-background));
+  color: var(--vscode-statusBarItem-prominentForeground, var(--vscode-foreground));
+  border-radius: 3px;
+  font-size: 11px;
+}
+.focus-status.hidden { display: none; }
+.focus-status #clear-focus-btn {
+  font-size: 10px;
+  padding: 1px 6px;
+  background: transparent;
+  color: inherit;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+/* Edge-color legend. Mirrors the cytoscape edge styles in main.ts — the
+   colors are duplicated here because CSS can't read them from JS. */
+.edge-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  color: var(--vscode-descriptionForeground);
+  white-space: nowrap;
+}
+.edge-legend .legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.edge-legend .legend-line {
+  display: inline-block;
+  width: 20px;
+  height: 0;
+  border-top-width: 2px;
+}
+.legend-statement { border-top-style: solid; border-top-color: #8f9aa6; }
+.legend-proof     { border-top-style: dashed; border-top-color: #9db8d8; }
+body.vscode-dark .legend-statement { border-top-color: #7f8b98; }
+body.vscode-dark .legend-proof     { border-top-color: #5c7ea6; }
+
+/* Hidden in screenshot mode along with the rest of the UI chrome. */
+body.screenshot-mode .edge-legend { display: none; }

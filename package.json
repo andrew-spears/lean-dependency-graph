@@ -1,0 +1,95 @@
+{
+  "name": "lean-graph-viz",
+  "displayName": "Lean Graph Viz",
+  "description": "Visualize the theorem/definition dependency graph of a Lean 4 project.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/andrew-spears/lean-dependency-graph.git"
+  },
+  "bugs": {
+    "url": "https://github.com/andrew-spears/lean-dependency-graph/issues"
+  },
+  "homepage": "https://github.com/andrew-spears/lean-dependency-graph#readme",
+  "keywords": [
+    "lean",
+    "lean4",
+    "dependency graph",
+    "theorem prover",
+    "visualization"
+  ],
+  "version": "0.1.0",
+  "publisher": "amspears",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Visualization",
+    "Other"
+  ],
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "onLanguage:lean4",
+    "workspaceContains:**/*.lean"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "leanGraph.show",
+        "title": "Lean Graph: Show Dependency Graph"
+      },
+      {
+        "command": "leanGraph.refresh",
+        "title": "Lean Graph: Refresh"
+      }
+    ],
+    "configuration": {
+      "title": "Lean Graph",
+      "properties": {
+        "leanGraph.focusFiles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Workspace-relative paths to .lean files whose declarations should appear in the graph. When empty (the default), the graph follows the active editor."
+        },
+        "leanGraph.ileanFileLocation": {
+          "type": "string",
+          "default": "auto",
+          "description": "Where to find .ilean files. 'auto' probes the standard Lake build directories (.lake/build/lib/lean, .lake/build/lib, build/lib). Otherwise, a path template using ${workspaceFolder}, ${dir}, ${name}."
+        },
+        "leanGraph.showConstructors": {
+          "type": "boolean",
+          "default": false,
+          "description": "Show inductive constructors and structure fields (e.g. Unary.zero, Point.x) as their own nodes. Off by default since it usually adds clutter."
+        },
+        "leanGraph.showExternalDeps": {
+          "type": "boolean",
+          "default": false,
+          "description": "Show imported declarations (Mathlib, core) as leaf nodes. Off by default; Mathlib dependencies can dominate the graph."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node esbuild.js",
+    "watch": "node esbuild.js --watch",
+    "vscode:prepublish": "node esbuild.js --production",
+    "test:unit": "node --test --import tsx src/test/*.test.ts",
+    "compile": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.webview.json --noEmit"
+  },
+  "devDependencies": {
+    "@types/cytoscape": "^3.21.9",
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "esbuild": "^0.20.0",
+    "tsx": "^4.7.0",
+    "typescript": "^5.3.0"
+  },
+  "dependencies": {
+    "cytoscape": "^3.28.1",
+    "cytoscape-fcose": "^2.2.0",
+    "shiki": "^1.1.0"
+  }
+}
