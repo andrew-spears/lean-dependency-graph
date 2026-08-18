@@ -18,6 +18,7 @@
     "theorem prover",
     "visualization"
   ],
+  "icon": "media/icon.png",
   "version": "0.1.0",
   "publisher": "amspears",
   "engines": {

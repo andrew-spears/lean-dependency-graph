@@ -1,8 +1,7 @@
 # Lean Dependency Graph
 
 A (mostly vibe-coded) VS Code extension that visualizes the theorem/definition dependency graph of
-a Lean 4 project — Obsidian-style. Reads Lake's `.ilean` build artifacts
-directly and does **not** require any changes to your Lean source.
+a Lean 4 project.
 
 Ported from `rocq-graph-viz`, which does the same for Rocq/Coq.
 
@@ -10,8 +9,32 @@ Ported from `rocq-graph-viz`, which does the same for Rocq/Coq.
 
 <img width="974" height="736" alt="image" src="https://github.com/user-attachments/assets/a0879889-6a45-4a39-932c-8076327846fc" />
 
+---
 
-## What it shows
+## Quick start
+
+1. Open a Lake workspace containing your `.lean` files.
+2. Run `lake build`. The graph is built from `.ilean` files, which Lake only
+   writes on a successful build.
+3. Open a `.lean` file and run **Lean Graph: Show Dependency Graph** from the
+   command palette.
+
+By default the graph follows your **active editor**. To pin it to a fixed set
+of files instead, set `leanGraph.focusFiles`.
+
+### Other features:
+
+Focus a node by shift-clicking, which filters the graph to show only a neighborhood around it. You can shift-click more nodes to add them to the focus set.
+
+Use the edge matrix to edit what kinds of edges and nodes are shown, and hide transitive edges to make the hierarchy more readable.
+
+Use the snapshots feature to save a view of the graph for later reference.
+
+Use screenshot mode to hide the UI overlay.
+
+---
+
+## Interpreting the graph
 
 - **Nodes**: definitions, theorems, abbreviations, inductives, structures,
   classes, instances, and (optionally) constructors and structure fields.
@@ -34,41 +57,15 @@ Edges are styled by **where** the dependency is referenced:
 | Style  | Meaning                                                                            |
 | ------ | ---------------------------------------------------------------------------------- |
 | solid  | **used in the statement** — structural; the declaration can't be stated without it |
-| dashed | **proof only** — used to prove it, but absent from the statement                   |
+| dashed | **proof only** — used in proof, but absent from the statement/type                 |
 
-This is a style distinction rather than a visibility filter by default, so
-focusing a node never shows a neighbour whose connecting edge is hidden. To
-actually filter, use the **Edges** popover — its reference-type toggles, kind
-matrix, and transitive-edge option govern both what's drawn _and_ what focus
-mode traverses.
+This is practically useful for distinguishing how definitions build on each other separately from how theorems are proved.
 
 ### Layout
 
 The graph uses a single layered (Sugiyama-style) hierarchy: top-level theorems
 at the top, base definitions at the bottom, with disconnected components packed
 side by side.
-
-**Hide transitive (skip) edges**, under the Edges popover, drops any edge
-implied by a longer path — if A→B and B→C exist, the shortcut A→C is hidden.
-This is the graph's _transitive reduction_, and it makes the hierarchy read as
-clean single-step layers. It is computed relative to the other edge filters, so
-hiding a kind can legitimately bring a shortcut back as the only surviving
-route.
-
----
-
-## Quick start
-
-1. Open a Lake workspace containing your `.lean` files.
-2. Run `lake build`. The graph is built from `.ilean` files, which Lake only
-   writes on a successful build.
-3. Open a `.lean` file and run **Lean Graph: Show Dependency Graph** from the
-   command palette.
-
-By default the graph follows your **active editor**. To pin it to a fixed set
-of files instead, set `leanGraph.focusFiles`.
-
----
 
 ## How it works
 
